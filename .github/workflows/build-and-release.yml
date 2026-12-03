@@ -32,7 +32,7 @@ jobs:
       - name: Sign and verify Universal .bundle binaries
         run: |
           set -e
-          for name in KuanfuASCII KuanfuHalftone KuanfuBlobTrack; do
+          for name in KuanfuASCII KuanfuHalftone KuanfuBlobTrack KuanfuGradientMap; do
             bundle="build/plugins/${name}.bundle"
             bin="${bundle}/Contents/MacOS/${name}"
             echo "=== Verifying ${bundle} ==="
@@ -86,7 +86,7 @@ jobs:
         shell: cmd
         run: |
           call "C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
-          for %%P in (KuanfuASCII KuanfuHalftone KuanfuBlobTrack) do (
+          for %%P in (KuanfuASCII KuanfuHalftone KuanfuBlobTrack KuanfuGradientMap) do (
             echo === Verifying %%P.dll ===
             dumpbin /EXPORTS "build\plugins\%%P.dll" | findstr /C:"plugMain" || exit /b 1
             dumpbin /DEPENDENTS "build\plugins\%%P.dll" | findstr /I "VCRUNTIME MSVCP" && (
@@ -143,6 +143,7 @@ jobs:
           - `KF ASCII Matrix`
           - `KF Halftone`
           - `KF Blob Track`
+          - `KF Gradient Map`
           EOF
           )
           if gh release view "$TAG" >/dev/null 2>&1; then

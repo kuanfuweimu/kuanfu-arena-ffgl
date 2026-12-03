@@ -10,7 +10,7 @@ echo   Kuanfu FFGL Effects - Windows Uninstaller
 echo ==================================================
 echo.
 
-for %%P in (KuanfuASCII.dll KuanfuHalftone.dll KuanfuBlobTrack.dll) do (
+for %%P in (KuanfuASCII.dll KuanfuHalftone.dll KuanfuBlobTrack.dll KuanfuGradientMap.dll) do (
     if exist "%ARENA_DIR%\%%P" (
         echo   -^> Removing "%ARENA_DIR%\%%P"
         del /F /Q "%ARENA_DIR%\%%P"

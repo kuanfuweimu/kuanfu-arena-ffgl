@@ -3,7 +3,7 @@ set -e
 
 ARENA_DIR="$HOME/Documents/Resolume Arena/Extra Effects"
 AVENUE_DIR="$HOME/Documents/Resolume Avenue/Extra Effects"
-PLUGINS=("KuanfuASCII.bundle" "KuanfuHalftone.bundle" "KuanfuBlobTrack.bundle")
+PLUGINS=("KuanfuASCII.bundle" "KuanfuHalftone.bundle" "KuanfuBlobTrack.bundle" "KuanfuGradientMap.bundle")
 
 echo "=================================================="
 echo "  Kuanfu FFGL Effects - macOS Uninstaller"

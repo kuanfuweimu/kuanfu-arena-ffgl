@@ -24,10 +24,10 @@ set CFLAGS=/nologo /O2 /MT /EHsc /std:c++17 /W3 /DWIN32 /DNDEBUG /D_WINDOWS /D_U
 set LIBS="%SDK%\deps\glew-2.1.0\lib\Release\x64\glew32s.lib" opengl32.lib gdi32.lib user32.lib
 set DEF="%SDK%\build\windows\FFGLPlugins.def"
 
-echo [1/4] Compiling FFGLSDK.obj...
+echo [1/5] Compiling FFGLSDK.obj...
 cl %CFLAGS% /c "%SDK%\source\lib\FFGLSDK.cpp" /Fo"%BUILD%\FFGLSDK.obj" || exit /b 1
 
-for %%P in (KuanfuASCII KuanfuHalftone KuanfuBlobTrack) do (
+for %%P in (KuanfuASCII KuanfuHalftone KuanfuBlobTrack KuanfuGradientMap) do (
     echo [Build] %%P.dll...
     cl %CFLAGS% /c "%ROOT%src\%%P.cpp" /Fo"%BUILD%\%%P.obj"
     if errorlevel 1 exit /b 1

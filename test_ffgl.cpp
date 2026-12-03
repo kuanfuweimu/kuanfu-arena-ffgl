@@ -126,7 +126,7 @@ int main() {
     glBindFramebuffer(GL_FRAMEBUFFER, outFbo);
     glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, outTex, 0);
 
-    const char* plugins[] = { "KuanfuASCII", "KuanfuHalftone", "KuanfuBlobTrack" };
+    const char* plugins[] = { "KuanfuASCII", "KuanfuHalftone", "KuanfuBlobTrack", "KuanfuGradientMap" };
     char userProfile[MAX_PATH] = {};
     GetEnvironmentVariableA("USERPROFILE", userProfile, MAX_PATH);
 
@@ -206,6 +206,6 @@ int main() {
     wglDeleteContext(rc);
     ReleaseDC(hwnd, dc);
     DestroyWindow(hwnd);
-    printf("\nRESULT: %s\n", failed == 0 ? "ALL 3 FFGL 2.2 PLUGINS PASSED!" : "FAILED");
+    printf("\nRESULT: %s\n", failed == 0 ? "ALL 4 FFGL 2.2 PLUGINS PASSED!" : "FAILED");
     return failed;
 }

@@ -60,5 +60,6 @@ echo   2. Search 'KF' in the Effects panel (在右侧 Effects 栏搜索 'KF'):
 echo      - KF ASCII Matrix
 echo      - KF Halftone
 echo      - KF Blob Track
+echo      - KF Gradient Map
 echo.
 pause

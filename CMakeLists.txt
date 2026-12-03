@@ -7,7 +7,7 @@ if(APPLE)
 endif()
 
 project(KuanfuArenaFFGL
-    VERSION 1.0.0
+    VERSION 1.1.0
     DESCRIPTION "Native FFGL 2.2 OpenGL 4.1 effects for Resolume Arena (Windows & macOS)"
     LANGUAGES CXX
 )
@@ -130,6 +130,7 @@ function(add_kuanfu_ffgl_plugin TARGET_NAME SOURCE_FILE)
     )
 endfunction()
 
-add_kuanfu_ffgl_plugin(KuanfuASCII     "${CMAKE_CURRENT_SOURCE_DIR}/src/KuanfuASCII.cpp")
-add_kuanfu_ffgl_plugin(KuanfuHalftone  "${CMAKE_CURRENT_SOURCE_DIR}/src/KuanfuHalftone.cpp")
-add_kuanfu_ffgl_plugin(KuanfuBlobTrack "${CMAKE_CURRENT_SOURCE_DIR}/src/KuanfuBlobTrack.cpp")
+add_kuanfu_ffgl_plugin(KuanfuASCII       "${CMAKE_CURRENT_SOURCE_DIR}/src/KuanfuASCII.cpp")
+add_kuanfu_ffgl_plugin(KuanfuHalftone    "${CMAKE_CURRENT_SOURCE_DIR}/src/KuanfuHalftone.cpp")
+add_kuanfu_ffgl_plugin(KuanfuBlobTrack   "${CMAKE_CURRENT_SOURCE_DIR}/src/KuanfuBlobTrack.cpp")
+add_kuanfu_ffgl_plugin(KuanfuGradientMap "${CMAKE_CURRENT_SOURCE_DIR}/src/KuanfuGradientMap.cpp")
