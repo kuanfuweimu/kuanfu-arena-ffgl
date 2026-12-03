@@ -1,0 +1,10 @@
+* text=auto
+*.command text eol=lf
+*.sh text eol=lf
+*.bat text eol=crlf
+*.cpp text eol=lf
+*.h text eol=lf
+*.txt text eol=lf
+*.yml text eol=lf
+*.md text eol=lf
+*.plist.in text eol=lf

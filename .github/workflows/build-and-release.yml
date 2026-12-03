@@ -1,0 +1,153 @@
+name: Build & Release FFGL Plugins (macOS + Windows)
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-macos:
+    name: macOS Universal (.bundle)
+    runs-on: macos-14
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure CMake (Universal arm64 + x86_64)
+        run: |
+          cmake -B build \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0
+
+      - name: Build FFGL bundles
+        run: cmake --build build --config Release --parallel
+
+      - name: Sign and verify Universal .bundle binaries
+        run: |
+          set -e
+          for name in KuanfuASCII KuanfuHalftone KuanfuBlobTrack; do
+            bundle="build/plugins/${name}.bundle"
+            bin="${bundle}/Contents/MacOS/${name}"
+            echo "=== Verifying ${bundle} ==="
+            test -d "${bundle}"
+            test -f "${bundle}/Contents/Info.plist"
+            test -f "${bin}"
+            lipo -info "${bin}" | grep -q "arm64"
+            lipo -info "${bin}" | grep -q "x86_64"
+            nm -gU -arch arm64 "${bin}" | grep -q " _plugMain$"
+            nm -gU -arch x86_64 "${bin}" | grep -q " _plugMain$"
+            codesign --force --deep --sign - "${bundle}"
+            codesign --verify --deep --strict "${bundle}"
+            echo "OK: ${name}.bundle (arm64 + x86_64, plugMain exported, ad-hoc signed)"
+          done
+
+      - name: Package macOS release ZIP
+        run: |
+          set -e
+          STAGE="dist/Kuanfu-FFGL-macOS"
+          mkdir -p "${STAGE}"
+          cp -R build/plugins/*.bundle "${STAGE}/"
+          cp installer/Install_macOS.command "${STAGE}/"
+          cp installer/Uninstall_macOS.command "${STAGE}/"
+          cp README.md "${STAGE}/"
+          # Guarantee LF line endings & executable permissions for macOS Finder double-click
+          sed -i '' 's/\r$//' "${STAGE}/Install_macOS.command" "${STAGE}/Uninstall_macOS.command"
+          chmod +x "${STAGE}/Install_macOS.command" "${STAGE}/Uninstall_macOS.command"
+          (cd dist && zip -r -y "../Kuanfu-FFGL-macOS-Universal.zip" "Kuanfu-FFGL-macOS")
+          ls -lh Kuanfu-FFGL-macOS-Universal.zip
+
+      - name: Upload macOS artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Kuanfu-FFGL-macOS-Universal
+          path: Kuanfu-FFGL-macOS-Universal.zip
+
+  build-windows:
+    name: Windows x64 (.dll)
+    runs-on: windows-2022
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure CMake (MSVC x64 static CRT)
+        run: cmake -B build -G "Visual Studio 17 2022" -A x64
+
+      - name: Build FFGL DLLs
+        run: cmake --build build --config Release --parallel
+
+      - name: Verify DLL exports & zero VC++ Redistributable dependency
+        shell: cmd
+        run: |
+          call "C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
+          for %%P in (KuanfuASCII KuanfuHalftone KuanfuBlobTrack) do (
+            echo === Verifying %%P.dll ===
+            dumpbin /EXPORTS "build\plugins\%%P.dll" | findstr /C:"plugMain" || exit /b 1
+            dumpbin /DEPENDENTS "build\plugins\%%P.dll" | findstr /I "VCRUNTIME MSVCP" && (
+              echo ERROR: %%P.dll has dynamic MSVC runtime dependency!
+              exit /b 1
+            )
+            echo OK: %%P.dll
+          )
+
+      - name: Package Windows release ZIP
+        shell: pwsh
+        run: |
+          $stage = "dist/Kuanfu-FFGL-Windows"
+          New-Item -ItemType Directory -Force -Path $stage | Out-Null
+          Copy-Item "build/plugins/Kuanfu*.dll" $stage
+          Copy-Item "installer/Install_Windows.bat" $stage
+          Copy-Item "installer/Uninstall_Windows.bat" $stage
+          Copy-Item "README.md" $stage
+          Compress-Archive -Path $stage -DestinationPath "Kuanfu-FFGL-Windows-x64.zip" -Force
+          Get-Item "Kuanfu-FFGL-Windows-x64.zip"
+
+      - name: Upload Windows artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Kuanfu-FFGL-Windows-x64
+          path: Kuanfu-FFGL-Windows-x64.zip
+
+  release:
+    name: Publish GitHub Release
+    needs: [ build-macos, build-windows ]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all release artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          NOTES=$(cat << 'EOF'
+          ## Kuanfu FFGL Effects for Resolume Arena / Avenue
+
+          ### Download & Install (下载与安装)
+          - **macOS (Apple Silicon M1/M2/M3/M4 & Intel)**: Download `Kuanfu-FFGL-macOS-Universal.zip` -> Unzip -> Double-click `Install_macOS.command` (or Right-click -> Open on first run).
+          - **Windows (x64)**: Download `Kuanfu-FFGL-Windows-x64.zip` -> Unzip -> Double-click `Install_Windows.bat`.
+
+          Restart Resolume Arena and search **`KF`** in the Effects panel:
+          - `KF ASCII Matrix`
+          - `KF Halftone`
+          - `KF Blob Track`
+          EOF
+          )
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" artifacts/*.zip --clobber
+          else
+            gh release create "$TAG" artifacts/*.zip \
+              --title "Kuanfu FFGL Effects ${TAG}" \
+              --notes "$NOTES"
+          fi

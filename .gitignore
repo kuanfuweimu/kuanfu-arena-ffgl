@@ -1,0 +1,23 @@
+# Build outputs
+build/
+build-cmake/
+out/
+dist/
+*.obj
+*.dll
+*.lib
+*.exp
+*.pdb
+*.exe
+*.bmp
+*.bundle/
+
+# Local cloned FFGL SDK (fetched automatically by CMake if absent)
+sdk/
+
+# OS / IDE clutter
+.DS_Store
+Thumbs.db
+.vs/
+*.user
+CMakeUserPresets.json
