@@ -95,6 +95,7 @@ jobs:
             )
             echo OK: %%P.dll
           )
+          exit /b 0
 
       - name: Package Windows release ZIP
         shell: pwsh
